@@ -87,3 +87,59 @@ Points faibles relevés :
 ### 3.4 Pilotage
 
 La direction reçoit un reporting consolidé à la main à partir d'exports des quatre outils. Il arrive avec plusieurs jours de retard et ses chiffres varient selon qui l'a produit : **les décisions sont tardives**.
+
+## 4. Inventaire applicatif
+
+| # | Application | Propriétaire (métier) | Données gérées | Criticité | Dépendances | Échanges et fréquence |
+|---|---|---|---|---|---|---|
+| A1 | CRM local (1 instance par agence) | Direction commerciale / responsables d'agence | Clients (base A), réservations agence, réclamations | **Haute** : bloque les retraits si indisponible | Serveur local de l'agence | Export CSV vers ERP : hebdomadaire ; reçoit les réservations web : quotidien, à la main |
+| A2 | Application web (portail) | Direction marketing / digital | Clients (base B), réservations en ligne | **Haute** : canal principal de réservation | Hébergement web, base B | Export des réservations vers les agences : quotidien, manuel |
+| A3 | ERP finance | Direction financière | Factures, paiements, clients facturés (identifiants propres) | **Haute** : obligations comptables | Base factures | Reçoit les exports CRM et web : hebdomadaire ; envoie des exports pour le reporting : mensuel |
+| A4 | Fichiers Excel maintenance | Responsable maintenance | Incidents, réparations, état des véhicules | **Moyenne** : contournable mais source d'erreurs | Postes locaux, partage de fichiers | Envoi aux agences par e-mail : au fil de l'eau, irrégulier |
+| A5 | Reporting manuel (Excel) | Contrôle de gestion | Indicateurs consolidés (CA, taux d'utilisation, incidents) | **Moyenne** : pas de blocage opérationnel, mais décisions retardées | Exports de A1, A2, A3, A4 | Consolidation : mensuelle |
+| A6 | Exports manuels (CSV / e-mail) | Aucun (pratique informelle) | Copies partielles de toutes les données ci-dessus | **Haute** (risque) : aucune traçabilité | Tous les outils | Variable |
+
+### Inventaire des données de référence
+
+| Donnée | Où elle existe aujourd'hui | Identifiant | Problème |
+|---|---|---|---|
+| Client | Base A (CRM), base B (web), ERP | `C001`, `WEB23`, `CL458` pour une même personne | Aucun identifiant commun, doublons |
+| Véhicule | CRM (par agence), Excel maintenance | Immatriculation ou numéro interne selon l'outil | État (en service / en panne) non partagé |
+| Réservation | CRM et application web | Numérotation propre à chaque outil | Pas de vision unique de la disponibilité |
+| Facture | ERP | Numéro ERP | Rattachement client incertain |
+| Incident | Excel | Ligne de fichier | Pas d'historique fiable |
+
+## 5. Cartographie AS-IS
+
+```mermaid
+flowchart TB
+    subgraph Canaux
+        AG[Agences]
+        WEB[Clients web]
+        FIN[Finance]
+        MAINT[Maintenance]
+    end
+    subgraph Applications
+        CRM[CRM local]
+        APP[Application web]
+        ERP[ERP finance]
+        XLS[Excel]
+    end
+    subgraph Données
+        BA[(Base clients A)]
+        BB[(Base clients B)]
+        BF[(Base factures)]
+        FL[(Fichiers locaux)]
+    end
+    AG --> CRM --> BA
+    WEB --> APP --> BB
+    FIN --> ERP --> BF
+    MAINT --> XLS --> FL
+    BA -.-> EXP[Exports manuels]
+    BB -.-> EXP
+    BF -.-> EXP
+    FL -.-> EXP
+    EXP -.-> REP[Reporting manuel]
+```
+
+Lecture : quatre **silos verticaux** (un canal, une application, une base) reliés uniquement par des exports manuels (traits pointillés). Il n'existe ni référentiel commun, ni API, ni flux automatisé.
