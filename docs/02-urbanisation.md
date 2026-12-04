@@ -38,7 +38,7 @@ flowchart LR
     subgraph Pilotage
         P1[Piloter l'activité]
     end
-    subgraph Cœur de métier
+    subgraph CM["Cœur de métier"]
         L1[Louer un véhicule]
         L2[Entretenir la flotte]
     end
