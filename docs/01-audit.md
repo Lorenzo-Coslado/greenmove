@@ -143,3 +143,57 @@ flowchart TB
 ```
 
 Lecture : quatre **silos verticaux** (un canal, une application, une base) reliés uniquement par des exports manuels (traits pointillés). Il n'existe ni référentiel commun, ni API, ni flux automatisé.
+
+## 6. Constats, impacts et réponses proposées
+
+| Constat | Impact | Réponse proposée | Traité dans |
+|---|---|---|---|
+| **Silos** : chaque métier a son application et sa base | Ressaisies, délais, erreurs de recopie | Exposer chaque domaine par une **API** et faire circuler les changements par une couche d'intégration / d'événements au lieu des exports | L3, L4 |
+| **Doublons** : un client a 2 ou 3 identifiants | Factures incohérentes, fidélité impossible à calculer | Mettre en place un **référentiel client (MDM)** avec identifiant maître et table de correspondance | L5 |
+| **Serveur local** en agence pour le CRM | Une panne locale arrête l'agence ; pas de sauvegarde centralisée | Centraliser l'hébergement (conteneurs, base managée, sauvegardes), d'abord en local puis vers le Cloud | L6, L7 |
+| **Excel** pour la maintenance | État des véhicules obsolète, véhicules en panne réservables | Statut du véhicule dans le **référentiel véhicules**, lu par la réservation en temps réel | L3, L5 |
+| **Reporting manuel** | Décisions tardives, chiffres contestés | Alimenter une **BI** à partir des événements et des référentiels, avec des indicateurs définis une seule fois | L2, L3 |
+| **Exports manuels non tracés** | Fuite de données possible, aucune preuve de qui a envoyé quoi | Remplacer par des flux API authentifiés et journalisés | L4, L7 |
+
+## 7. Risques du SI actuel
+
+Échelle : probabilité et impact notés de 1 (faible) à 3 (fort). Criticité = probabilité × impact.
+
+| # | Risque | Cause (AS-IS) | Probabilité | Impact | Criticité | Mesure envisagée |
+|---|---|---|---|---|---|---|
+| R1 | Double réservation d'un même véhicule | Disponibilité non partagée entre web et agences | 3 | 3 | **9** | Une seule source de vérité des réservations + contrôle de chevauchement en base |
+| R2 | Facturation erronée | Identifiants clients différents dans chaque outil | 3 | 2 | **6** | Référentiel client et identifiant maître |
+| R3 | Arrêt d'une agence | CRM sur un serveur local sans redondance | 2 | 3 | **6** | Hébergement centralisé, sauvegardes, plan de reprise |
+| R4 | Perte de données | Pas de sauvegarde centralisée, fichiers Excel locaux | 2 | 3 | **6** | Sauvegardes automatiques et test de restauration |
+| R5 | Location d'un véhicule en panne | État maintenance dans Excel | 2 | 3 | **6** | Statut véhicule partagé et vérifié à la réservation |
+| R6 | Fuite de données personnelles (RGPD) | Exports CSV envoyés par e-mail | 2 | 3 | **6** | Suppression des exports, accès par rôle, chiffrement |
+| R7 | Décisions tardives ou fausses | Reporting consolidé à la main | 3 | 1 | **3** | BI alimentée automatiquement |
+| R8 | Résistance au changement | Habitudes Excel, outils propres à chaque agence | 2 | 2 | **4** | Pilote dans une agence, formation, migration progressive |
+
+```mermaid
+quadrantChart
+    title Cartographie des risques AS-IS
+    x-axis Probabilité faible --> Probabilité forte
+    y-axis Impact faible --> Impact fort
+    quadrant-1 Prioritaire
+    quadrant-2 À surveiller
+    quadrant-3 Acceptable
+    quadrant-4 À réduire
+    R1 double réservation: [0.9, 0.9]
+    R2 facturation: [0.85, 0.6]
+    R3 arrêt agence: [0.55, 0.85]
+    R4 perte données: [0.5, 0.9]
+    R5 véhicule en panne: [0.6, 0.8]
+    R6 fuite RGPD: [0.45, 0.8]
+    R7 reporting: [0.9, 0.2]
+    R8 changement: [0.55, 0.5]
+```
+
+## 8. Synthèse
+
+Le SI actuel fonctionne par silos reliés à la main. Les trois problèmes les plus graves sont **la double réservation (R1), l'absence d'identifiant client commun (R2) et la dépendance à des serveurs et fichiers locaux (R3, R4)**. Ils orientent directement la suite :
+
+1. **Urbaniser** le SI en zones avec un propriétaire par donnée de référence (L2).
+2. **Centraliser la réservation** derrière une API qui garantit l'absence de chevauchement (L3, L4, prototype L6).
+3. **Créer les référentiels** client et véhicule (MDM, L5).
+4. **Héberger proprement** : conteneurs, sauvegardes, puis Cloud (L7).
