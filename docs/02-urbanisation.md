@@ -112,3 +112,74 @@ flowchart TB
     OM --> PI
     FI --> PI
 ```
+
+## 5. Zones d'urbanisation et justification
+
+| Zone | Rôle | Fonctions rattachées | Pourquoi ici |
+|---|---|---|---|
+| **Relation client** | Tout ce qui concerne la relation avec le client, quel que soit le canal | Inscription, profil, fidélité, réclamations, assistance | Ces fonctions partagent le même interlocuteur (le client) et le même rythme de changement (marketing, canaux). L'inscription **crée** une demande de client, mais la donnée maître est publiée par le référentiel. |
+| **Opérations de mobilité** | Le cœur de métier : mettre un véhicule à disposition et le garder en état | Recherche de disponibilité, réservation, annulation, retrait, restitution, localisation, incidents, réparations | Ces fonctions manipulent toutes la **disponibilité d'un véhicule** : une réservation et une panne s'excluent. Les garder ensemble évite qu'un véhicule en panne soit réservé (risque R5). |
+| **Finance** | Transformer l'activité en chiffre d'affaires | Paiement, facturation | Contraintes propres (comptabilité, obligations légales, ERP) ; la finance consomme les locations terminées mais ne les modifie pas. |
+| **Référentiels** | Détenir la version unique des données partagées | Référentiel clients, référentiel véhicules | Ces données sont utilisées par **toutes** les autres zones. Les isoler garantit un seul identifiant (risque R2) et un seul propriétaire. |
+| **Pilotage** | Mesurer et décider | Indicateurs, reporting | Lit les données de toutes les zones, n'en modifie aucune. Le séparer évite que le reporting dépende des bases de production. |
+
+Cas discutés :
+- **Localisation** : rattachée aux opérations et non au référentiel véhicules, car c'est une donnée qui change en continu (position GPS), pas une donnée de référence.
+- **Incidents et réparations** : rattachés aux opérations plutôt qu'à une zone « maintenance » séparée, car leur effet principal est de rendre un véhicule indisponible. Ils mettent à jour le **statut** du véhicule dans le référentiel.
+- **Fidélité** : dans la relation client ; elle a besoin des locations terminées, qu'elle reçoit par événement.
+
+## 6. Propriétaires des données de référence
+
+Chaque donnée de référence a **un seul propriétaire**, seul autorisé à la créer et la modifier. Les autres zones la lisent ou en reçoivent les changements.
+
+| Donnée | Zone propriétaire | Propriétaire (rôle) | Identifiant unique | Qui la lit |
+|---|---|---|---|---|
+| Client | Référentiels | Responsable Data clients (avec la direction commerciale) | Identifiant maître (`MASTER-xxx`) ; email normalisé unique | Relation client, opérations, finance, pilotage |
+| Véhicule (fiche, type, tarif, statut) | Référentiels | Responsable flotte | Identifiant flotte ; immatriculation unique | Opérations, finance, pilotage |
+| Réservation | Opérations de mobilité | Responsable des opérations | Identifiant réservation | Relation client, finance, pilotage |
+| Incident | Opérations de mobilité | Responsable maintenance | Identifiant incident | Référentiel véhicules (statut), pilotage |
+| Facture, paiement | Finance | Directeur financier | Numéro de facture (ERP) | Relation client, pilotage |
+| Indicateur | Pilotage | Contrôle de gestion | Code indicateur | Direction |
+
+## 7. Échanges entre zones
+
+| # | Source | Cible | Donnée échangée | Mode | Fréquence |
+|---|---|---|---|---|---|
+| E1 | Relation client | Référentiels | Demande de création / modification d'un client | API (synchrone) | À chaque inscription |
+| E2 | Référentiels | Relation client, finance | Client créé / modifié / fusionné | Événement | Temps réel |
+| E3 | Opérations | Référentiels | Lecture client et véhicule (existence, statut, tarif) | API (synchrone) | À chaque réservation |
+| E4 | Opérations | Référentiels | Changement de statut véhicule (panne, réparé) | API | À chaque incident |
+| E5 | Opérations | Finance | Location terminée (durée, tarif, client) | Événement | À chaque restitution |
+| E6 | Opérations | Relation client | Réservation créée / annulée (confirmation, fidélité) | Événement | Temps réel |
+| E7 | Finance | Relation client | Facture émise, paiement reçu | Événement | À chaque facture |
+| E8 | Toutes | Pilotage | Événements métier et données de référence | Événements + chargement BI | Continu / quotidien |
+
+```mermaid
+flowchart LR
+    RC[Relation client]
+    OM[Opérations de mobilité]
+    FI[Finance]
+    RF[(Référentiels)]
+    PI[Pilotage]
+    RC -- "E1 API" --> RF
+    RF -. "E2 évt" .-> RC
+    RF -. "E2 évt" .-> FI
+    OM -- "E3/E4 API" --> RF
+    OM -. "E5 évt" .-> FI
+    OM -. "E6 évt" .-> RC
+    FI -. "E7 évt" .-> RC
+    RC -. E8 .-> PI
+    OM -. E8 .-> PI
+    FI -. E8 .-> PI
+    RF -. E8 .-> PI
+```
+
+Traits pleins : appels API synchrones (on a besoin de la réponse tout de suite). Pointillés : événements (on informe sans attendre, ce qui évite le couplage direct entre applications).
+
+## 8. Règles d'urbanisation retenues
+
+1. **Une donnée, un propriétaire** : seule la zone propriétaire écrit la donnée de référence.
+2. **Pas d'accès direct à la base d'une autre zone** : on passe par son API ou on écoute ses événements.
+3. **Plus d'export manuel** : tout échange est un flux identifié (tableau §7), authentifié et journalisé.
+4. **Le pilotage lit, il n'écrit pas.**
+5. **Le prototype** applique ces règles à petite échelle : une API modulaire avec trois domaines (clients, véhicules, réservations) et une base unique, ce qui est accepté par l'énoncé pour limiter la charge (voir ADR-01).
