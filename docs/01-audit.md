@@ -125,7 +125,7 @@ flowchart TB
         ERP[ERP finance]
         XLS[Excel]
     end
-    subgraph Données
+    subgraph DATA["Données"]
         BA[(Base clients A)]
         BB[(Base clients B)]
         BF[(Base factures)]
