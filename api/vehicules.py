@@ -1,8 +1,7 @@
-from datetime import date
-
-from flask import Blueprint, abort, request
+from flask import Blueprint, request
 
 from .db import cursor
+from .periode import parse_periode
 
 vehicules = Blueprint("vehicules", __name__, url_prefix="/api/vehicules")
 SELECT_VEHICULES = """
@@ -10,16 +9,6 @@ SELECT_VEHICULES = """
            v.tarif::double precision AS tarif
     FROM vehicule AS v
 """
-
-
-def parse_date(value):
-    try:
-        parsed = date.fromisoformat(value)
-    except (ValueError, TypeError):
-        abort(400, "Date attendue au format AAAA-MM-JJ.")
-    if parsed.isoformat() != value:
-        abort(400, "Date attendue au format AAAA-MM-JJ.")
-    return parsed
 
 
 @vehicules.get("")
@@ -31,10 +20,7 @@ def list_vehicules():
 
 @vehicules.get("/disponibles")
 def disponibles():
-    debut = parse_date(request.args.get("debut"))
-    fin = parse_date(request.args.get("fin"))
-    if fin <= debut:
-        abort(400, "La fin doit être strictement postérieure au début.")
+    debut, fin = parse_periode(request.args)
     with cursor() as cur:
         cur.execute(
             SELECT_VEHICULES + """
