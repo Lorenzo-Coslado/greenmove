@@ -99,20 +99,20 @@ Chacun prépare aussi **2 slides** sur sa partie et la présente à la soutenanc
 ### Amine — Architecte data / BDD + tests (~25 h)
 
 **Code — base de données (J1–J2, PR tôt car Diogo en dépend, ~6 h)**
-- [ ] `init.sql` : tables `client`, `vehicule`, `reservation` (PK, FK, `email` unique, `immatriculation` unique)
-- [ ] Contraintes métier : `CHECK (fin > debut)`, `CHECK (tarif > 0)`, statut véhicule (`en_service`, `maintenance`…), statut réservation (`active`, `annulee`)
-- [ ] Anti-chevauchement en base : extension `btree_gist` + `EXCLUDE USING gist (id_vehicule WITH =, daterange(debut, fin, '[)') WITH &&) WHERE (statut = 'active')` → garantit T05 et T10 même en concurrence
-- [ ] Données fictives : 5 clients, 5 véhicules, 3 réservations (dont véhicule 1 réservé du 10 au 12 janvier 2027 pour T05)
+- [x] `init.sql` : tables `client`, `vehicule`, `reservation` (PK, FK, `email` unique, `immatriculation` unique)
+- [x] Contraintes métier : `CHECK (fin > debut)`, `CHECK (tarif > 0)`, statut véhicule (`en_service`, `maintenance`…), statut réservation (`active`, `annulee`)
+- [x] Anti-chevauchement en base : extension `btree_gist` + `EXCLUDE USING gist (id_vehicule WITH =, daterange(debut, fin, '[)') WITH &&) WHERE (statut = 'active')` → garantit T05 et T10 même en concurrence
+- [x] Données fictives : 5 clients, 5 véhicules, 3 réservations (dont véhicule 1 réservé du 10 au 12 janvier 2027 pour T05)
 
 **Doc — L5 MDM et modèle (J3, ~7 h)**
-- [ ] `docs/05-data.md` : modèle conceptuel + relationnel (schéma Draw.io), règles métier
-- [ ] Démarche MDM : normalisation email/téléphone, rapprochement, validation humaine, `MASTER-001`
-- [ ] Exemple de table de correspondance (C001 / CL458 / WEB23 → MASTER-001) avec provenance
-- [ ] Règles qualité (complétude, unicité, validité, fraîcheur) + gouvernance (propriétaire, historique, accès)
+- [x] `docs/05-data.md` : modèle conceptuel + relationnel (schémas Mermaid, à exporter en image pour le PDF), règles métier
+- [x] Démarche MDM : normalisation email/téléphone, rapprochement, validation humaine, `MASTER-001`
+- [x] Exemple de table de correspondance (C001 / CL458 / WEB23 → MASTER-001) avec provenance
+- [x] Règles qualité (complétude, unicité, validité, fraîcheur) + gouvernance (propriétaire, historique, accès)
 
 **Code — tests (J3–J4, ~8 h)**
-- [ ] `tests/test_api.py` (pytest + requests) couvrant T01 → T08
-- [ ] Test T10 : deux POST simultanés (threads) → une seule création
+- [x] `tests/test_api.py` (pytest + requests) couvrant T01 → T08
+- [x] Test T10 : deux POST simultanés (threads) → une seule création
 - [ ] Optionnel : collection Postman exportée dans `tests/`
 
 **Doc — recette (J4, ~4 h)**
