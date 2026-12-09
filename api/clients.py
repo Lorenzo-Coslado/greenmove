@@ -5,13 +5,13 @@ from flask import Blueprint, abort, request
 from .db import cursor
 
 clients = Blueprint("clients", __name__, url_prefix="/api/clients")
-FIELDS = "id_client AS id, nom, prenom, email, COALESCE(telephone, '') AS telephone"
+FIELDS = "id, nom, prenom, email, telephone"
 
 
 @clients.get("")
 def list_clients():
     with cursor() as cur:
-        cur.execute(f"SELECT {FIELDS} FROM client ORDER BY id_client")
+        cur.execute(f"SELECT {FIELDS} FROM client ORDER BY id")
         return cur.fetchall()
 
 
@@ -32,6 +32,10 @@ def create_client():
     values["email"] = values["email"].lower()
     if not re.fullmatch(r"[^@\s]+@[^@\s]+", values["email"]):
         abort(400, "Adresse email invalide.")
+
+    for key, limit in {"nom": 100, "prenom": 100, "email": 255, "telephone": 20}.items():
+        if len(values[key]) > limit:
+            abort(400, f"Le champ {key} dépasse {limit} caractères.")
 
     with cursor() as cur:
         cur.execute(

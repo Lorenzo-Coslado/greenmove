@@ -6,7 +6,7 @@ from .db import cursor
 
 vehicules = Blueprint("vehicules", __name__, url_prefix="/api/vehicules")
 SELECT_VEHICULES = """
-    SELECT v.id_vehicule AS id, v.immatriculation, v.type, v.statut,
+    SELECT v.id, v.immatriculation, v.type, v.statut,
            v.tarif::double precision AS tarif
     FROM vehicule AS v
 """
@@ -25,7 +25,7 @@ def parse_date(value):
 @vehicules.get("")
 def list_vehicules():
     with cursor() as cur:
-        cur.execute(SELECT_VEHICULES + " ORDER BY v.id_vehicule")
+        cur.execute(SELECT_VEHICULES + " ORDER BY v.id")
         return cur.fetchall()
 
 
@@ -40,10 +40,10 @@ def disponibles():
             SELECT_VEHICULES + """
             WHERE v.statut = 'en_service' AND NOT EXISTS (
                 SELECT 1 FROM reservation AS r
-                WHERE r.id_vehicule = v.id_vehicule AND r.statut = 'active'
+                WHERE r.vehicule_id = v.id AND r.statut = 'active'
                   AND r.debut < %s AND r.fin > %s
             )
-            ORDER BY v.id_vehicule""",
+            ORDER BY v.id""",
             (fin, debut),
         )
         return cur.fetchall()
