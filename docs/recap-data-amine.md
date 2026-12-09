@@ -1,6 +1,6 @@
 # Récap — partie Architecte Data (Amine)
 
-Ce que contient la branche `feat/amine-data`, comment le vérifier et ce que l'équipe doit savoir pour brancher son travail dessus.
+Ce que contient la branche `feat/amine`, comment le vérifier et ce que l'équipe doit savoir pour brancher son travail dessus.
 
 ## Livrables
 
