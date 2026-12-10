@@ -36,32 +36,34 @@ Chacun prépare aussi **2 slides** sur sa partie et la présente à la soutenanc
 ### Lorenzo — Architecte entreprise + interface (~25 h)
 
 **Setup du repo — J1 matin, bloquant (~2 h)**
-- [ ] Créer l'orga GitHub + le repo `greenmove`, inviter Diogo, Amine, Alpha
-- [ ] Pousser l'arborescence vide sur `main` : `api/`, `ui/`, `docs/`, `tests/`, `.gitignore` (inclure `.env`), `.env.example`
-- [ ] Protéger `main` (PR obligatoire, 1 review) + `.github/pull_request_template.md`
+- [x] Créer le repo privé `greenmove`, inviter Diogo et Amine (Alpha : en attente de son identifiant GitHub)
+- [x] Pousser l'arborescence vide sur `main` : `api/`, `ui/`, `docs/`, `tests/`, `.gitignore` (inclure `.env`), `.env.example`
+- [x] `.github/pull_request_template.md`
+- [ ] Protéger `main` : impossible sur un repo privé sans GitHub Pro → règle « pas de push direct » appliquée par l'équipe
 - [ ] GitHub Project (kanban) avec une issue par case de ce fichier
 
 **Code — interface Streamlit `ui/` (J3–J4, ~8 h)**
-- [ ] `ui/app.py` + `ui/requirements.txt` ; URL de l'API via variable d'environnement (`API_URL=http://api:5000`)
-- [ ] Petit module `ui/api_client.py` qui centralise les appels HTTP à l'API
-- [ ] Sélection d'un client (selectbox alimentée par `GET /api/clients`)
-- [ ] Formulaire de création de client (`POST /api/clients`, affichage du 409 si email déjà pris)
-- [ ] Choix d'une période (`date_input`) → tableau des véhicules disponibles
-- [ ] Bouton « Réserver » → message de succès ou erreur de l'API (400 / 404 / 409) affichée proprement
-- [ ] Liste des réservations du client + bouton « Annuler » (`DELETE`, rafraîchissement)
-- [ ] Captures d'écran du parcours complet pour le dossier et la démo
+- [x] `ui/app.py` + `ui/requirements.txt` ; URL de l'API via variable d'environnement (`API_URL=http://api:5000`)
+- [x] Petit module `ui/api_client.py` qui centralise les appels HTTP à l'API
+- [x] Sélection d'un client (selectbox alimentée par `GET /api/clients`)
+- [x] Formulaire de création de client (`POST /api/clients`, affichage du 409 si email déjà pris)
+- [x] Choix d'une période (`date_input`) → tableau des véhicules disponibles
+- [x] Bouton « Réserver » → message de succès ou erreur de l'API (400 / 404 / 409) affichée proprement
+- [x] Liste des réservations du client + bouton « Annuler » (`DELETE`, rafraîchissement)
+- [x] Mode simulation (sans API) + tests du parcours `ui/test_app.py`
+- [ ] Captures d'écran du parcours complet avec la vraie API (après merge de l'API)
 
 **Doc — L1 audit (J1, ~6 h)**
-- [ ] `docs/01-audit.md` : contexte, acteurs, processus actuels (location, maintenance, finance)
-- [ ] Inventaire applicatif : application / propriétaire / données / criticité / dépendances / fréquence des échanges (CRM, portail web, ERP, Excel, exports manuels)
-- [ ] Schéma AS-IS (Draw.io → `docs/img/as-is.png`)
-- [ ] Tableau constats → impact → réponse proposée (silos, doublons, serveur local, Excel, reporting manuel)
+- [x] `docs/01-audit.md` : contexte, acteurs, processus actuels (location, maintenance, finance)
+- [x] Inventaire applicatif : application / propriétaire / données / criticité / dépendances / fréquence des échanges (CRM, portail web, ERP, Excel, exports manuels)
+- [x] Schéma AS-IS (Mermaid, rendu directement par GitHub)
+- [x] Tableau constats → impact → réponse proposée (silos, doublons, serveur local, Excel, reporting manuel)
 
 **Doc — L2 urbanisation (J2, ~5 h)**
-- [ ] `docs/02-urbanisation.md` : les 4 couches (métier, fonctionnelle, applicative, technique) appliquées à GreenMove
-- [ ] Cartographie métier et fonctionnelle (Draw.io)
-- [ ] Zones (relation client, opérations mobilité, finance, référentiels, pilotage) + justification du rattachement de chaque fonction
-- [ ] Propriétaire de chaque donnée de référence + liste des échanges entre zones
+- [x] `docs/02-urbanisation.md` : les 4 couches (métier, fonctionnelle, applicative, technique) appliquées à GreenMove
+- [x] Cartographie métier et fonctionnelle (Mermaid)
+- [x] Zones (relation client, opérations mobilité, finance, référentiels, pilotage) + justification du rattachement de chaque fonction
+- [x] Propriétaire de chaque donnée de référence + liste des échanges entre zones
 
 **Fin de projet (J5, ~4 h)**
 - [ ] `README.md` final : présentation, prérequis, commandes de démarrage, liens vers les docs
@@ -79,6 +81,7 @@ Chacun prépare aussi **2 slides** sur sa partie et la présente à la soutenanc
 - [ ] ADR-01 `docs/adr/001-api-modulaire-unique.md` : une API modulaire vs 3 microservices (contexte, options, choix, conséquences)
 
 **Code — API Flask `api/` (J3–J4, ~17 h)**
+> Contrat déjà utilisé par l'interface : voir l'en-tête de `ui/api_client.py` (noms des champs JSON, `client_id` / `vehicule_id`, erreurs `{"error": ...}`).
 - [ ] Squelette : `app.py` + un Blueprint par domaine (`clients.py`, `vehicules.py`, `reservations.py`) + `db.py` (connexion via variables d'environnement)
 - [ ] Gestion d'erreurs JSON homogène (`{"error": "..."}`) + `api/requirements.txt`
 - [ ] `GET /api/clients`, `POST /api/clients` (email normalisé, 400 si champ manquant, 409 si doublon)
