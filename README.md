@@ -53,7 +53,7 @@ Sous Windows (PowerShell) :
 Copy-Item .env.example .env
 ```
 
-Adapter les variables d'environnement si nécessaire.
+Si le port 5000 ou 8501 est occupé, ajouter par exemple `API_PORT=15000` ou `UI_PORT=18501` dans `.env`. Adapter les URL utilisées depuis l’hôte et la variable `BASE_URL` pour la recette. Les services communiquent entre eux sur leurs ports internes.
 
 Ne jamais versionner le fichier `.env`.
 
@@ -66,7 +66,7 @@ docker compose ps
 
 ### Accès aux applications
 
-- API Flask : http://localhost:5000
+- API Flask : http://localhost:5000/api/clients
 - Interface Streamlit : http://localhost:8501
 - PostgreSQL : accessible uniquement via le réseau Docker backend.
 
@@ -129,11 +129,11 @@ pytest ui/                       # tests du parcours de l'interface
 |---|---|---|
 | L1 | [Audit du SI existant](docs/01-audit.md) | Lorenzo |
 | L2 | [Urbanisation et cartographies](docs/02-urbanisation.md) | Lorenzo |
-| L3 | Architecture cible (à venir : `docs/03-architecture-cible.md`) | Alpha |
-| L4 | Catalogue API (à venir : `docs/04-api.md`) | Diogo |
-| L5 | Référentiels et modèle de données (à venir : `docs/05-data.md`) | Amine |
-| L6 | Recette (à venir : `docs/06-recette.md`) | Amine |
-| L7 | Cloud, sécurité, migration (à venir : `docs/07-cloud.md`) | Alpha |
+| L3 | [Architecture cible](docs/03-architecture-cible.md) | Alpha |
+| L4 | [Catalogue API](docs/04-api.md) | Diogo |
+| L5 | [Référentiels et modèle de données](docs/05-data.md) | Amine |
+| L6 | [Recette](docs/06-recette.md) | Amine |
+| L7 | [Cloud, sécurité, migration](docs/07-cloud.md) | Alpha |
 
 Les schémas sont écrits en [Mermaid](https://mermaid.js.org/) directement dans les fichiers Markdown : GitHub les affiche sans outil supplémentaire.
 
