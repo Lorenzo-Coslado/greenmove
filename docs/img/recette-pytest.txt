@@ -1,0 +1,34 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /Users/lorenzo/Dev/greenmove-recette-20261210/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/lorenzo/Dev/greenmove-recette-20261210
+plugins: anyio-4.16.0
+collecting ... collected 25 items
+
+tests/test_api.py::test_t01_lister_clients PASSED                        [  4%]
+tests/test_api.py::test_t02_email_existant PASSED                        [  8%]
+tests/test_api.py::test_t03_fin_avant_debut PASSED                       [ 12%]
+tests/test_api.py::test_t04_client_inconnu PASSED                        [ 16%]
+tests/test_api.py::test_t05_vehicule_deja_reserve PASSED                 [ 20%]
+tests/test_api.py::test_t06_reserver_vehicule_libre PASSED               [ 24%]
+tests/test_api.py::test_t07_annuler_t06 PASSED                           [ 28%]
+tests/test_api.py::test_t08_recreer_t06 PASSED                           [ 32%]
+tests/test_api.py::test_t10_deux_demandes_simultanees PASSED             [ 36%]
+tests/test_api.py::test_t10_charge_cinq_demandes_simultanees PASSED      [ 40%]
+tests/test_api.py::test_disponibles_respecte_fin_exclusive_et_maintenance PASSED [ 44%]
+tests/test_api.py::test_disponibles_periode_invalide[params0] PASSED     [ 48%]
+tests/test_api.py::test_disponibles_periode_invalide[params1] PASSED     [ 52%]
+tests/test_api.py::test_disponibles_periode_invalide[params2] PASSED     [ 56%]
+tests/test_api.py::test_disponibles_periode_invalide[params3] PASSED     [ 60%]
+tests/test_api.py::test_disponibles_periode_invalide[params4] PASSED     [ 64%]
+tests/test_api.py::test_reserver_vehicule_en_maintenance PASSED          [ 68%]
+tests/test_api.py::test_reserver_vehicule_inconnu PASSED                 [ 72%]
+tests/test_api.py::test_annuler_reservation_inconnue PASSED              [ 76%]
+tests/test_api.py::test_creer_client_invalide PASSED                     [ 80%]
+ui/test_app.py::test_vehicule_reserve_ou_en_maintenance_non_propose PASSED [ 84%]
+ui/test_app.py::test_reserver_annuler_puis_recreer PASSED                [ 88%]
+ui/test_app.py::test_periode_invalide_affiche_400 PASSED                 [ 92%]
+ui/test_app.py::test_creation_client_email_existant_affiche_409 PASSED   [ 96%]
+ui/test_app.py::test_creation_client_le_selectionne PASSED               [100%]
+
+============================= 25 passed in 12.76s ==============================

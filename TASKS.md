@@ -51,7 +51,7 @@ Chacun prépare aussi **2 slides** sur sa partie et la présente à la soutenanc
 - [x] Bouton « Réserver » → message de succès ou erreur de l'API (400 / 404 / 409) affichée proprement
 - [x] Liste des réservations du client + bouton « Annuler » (`DELETE`, rafraîchissement)
 - [x] Mode simulation (sans API) + tests du parcours `ui/test_app.py`
-- [ ] Captures d'écran du parcours complet avec la vraie API (après merge de l'API)
+- [x] Captures d'écran du parcours complet avec la vraie API (après merge de l'API)
 
 **Doc — L1 audit (J1, ~6 h)**
 - [x] `docs/01-audit.md` : contexte, acteurs, processus actuels (location, maintenance, finance)
@@ -66,7 +66,7 @@ Chacun prépare aussi **2 slides** sur sa partie et la présente à la soutenanc
 - [x] Propriétaire de chaque donnée de référence + liste des échanges entre zones
 
 **Fin de projet (J5, ~4 h)**
-- [ ] `README.md` final : présentation, prérequis, commandes de démarrage, liens vers les docs
+- [x] `README.md` final : présentation, prérequis, commandes de démarrage, liens vers les docs
 - [ ] Assembler le dossier PDF et le squelette des slides
 - [ ] Reviewer les PR de Diogo
 
@@ -75,24 +75,24 @@ Chacun prépare aussi **2 slides** sur sa partie et la présente à la soutenanc
 ### Diogo — Architecte applicatif / API (~25 h)
 
 **Doc — contrat d'abord (J2, ~6 h)**
-- [ ] `docs/04-api.md` : catalogue des 7 endpoints (méthode, URL, body, réponses, codes 200/201/204/400/404/409), exemples JSON
-- [ ] Diagramme du flux « création de réservation » (saisie → validation → dispo ? → transaction SQL → 201/409)
-- [ ] Description des flux entre applications dans la cible (synchrone API vs événements)
-- [ ] ADR-01 `docs/adr/001-api-modulaire-unique.md` : une API modulaire vs 3 microservices (contexte, options, choix, conséquences)
+- [x] `docs/04-api.md` : catalogue des 7 endpoints (méthode, URL, body, réponses, codes 200/201/204/400/404/409), exemples JSON
+- [x] Diagramme du flux « création de réservation » (saisie → validation → dispo ? → transaction SQL → 201/409)
+- [x] Description des flux entre applications dans la cible (synchrone API vs événements)
+- [x] ADR-01 `docs/adr/001-api-modulaire-unique.md` : une API modulaire vs 3 microservices (contexte, options, choix, conséquences)
 
 **Code — API Flask `api/` (J3–J4, ~17 h)**
 > Contrat déjà utilisé par l'interface : voir l'en-tête de `ui/api_client.py` (noms des champs JSON, `client_id` / `vehicule_id`, erreurs `{"error": ...}`).
-- [ ] Squelette : `app.py` + un Blueprint par domaine (`clients.py`, `vehicules.py`, `reservations.py`) + `db.py` (connexion via variables d'environnement)
-- [ ] Gestion d'erreurs JSON homogène (`{"error": "..."}`) + `api/requirements.txt`
-- [ ] `GET /api/clients`, `POST /api/clients` (email normalisé, 400 si champ manquant, 409 si doublon)
-- [ ] `GET /api/vehicules`, `GET /api/vehicules/disponibles?debut=&fin=` (400 si dates invalides)
-- [ ] `GET /api/reservations`
-- [ ] `POST /api/reservations` :
-  - [ ] 400 si dates invalides / non ISO / `fin <= debut`
-  - [ ] 404 si client ou véhicule inconnu
-  - [ ] 409 si véhicule hors service ou chevauchement (fin exclusive)
-  - [ ] insertion dans une transaction, conversion de l'erreur de contrainte PostgreSQL en 409 (pour T10)
-- [ ] `DELETE /api/reservations/<id>` → annulation logique (`statut = 'annulee'`), 204, 404 si inconnue
+- [x] Squelette : `app.py` + un Blueprint par domaine (`clients.py`, `vehicules.py`, `reservations.py`) + `db.py` (connexion via variables d'environnement)
+- [x] Gestion d'erreurs JSON homogène (`{"error": "..."}`) + `api/requirements.txt`
+- [x] `GET /api/clients`, `POST /api/clients` (email normalisé, 400 si champ manquant, 409 si doublon)
+- [x] `GET /api/vehicules`, `GET /api/vehicules/disponibles?debut=&fin=` (400 si dates invalides)
+- [x] `GET /api/reservations`
+- [x] `POST /api/reservations` :
+  - [x] 400 si dates invalides / non ISO / `fin <= debut`
+  - [x] 404 si client ou véhicule inconnu
+  - [x] 409 si véhicule hors service ou chevauchement (fin exclusive)
+  - [x] insertion dans une transaction, conversion de l'erreur de contrainte PostgreSQL en 409 (pour T10)
+- [x] `DELETE /api/reservations/<id>` → annulation logique (`statut = 'annulee'`), 204, 404 si inconnue
 
 **Review (~2 h)**
 - [ ] Reviewer les PR d'Amine
@@ -119,7 +119,7 @@ Chacun prépare aussi **2 slides** sur sa partie et la présente à la soutenanc
 - [ ] Optionnel : collection Postman exportée dans `tests/`
 
 **Doc — recette (J4, ~4 h)**
-- [ ] `docs/06-recette.md` : pour chaque test → date, préconditions, requête, attendu, résultat réel, statut, capture, explication des écarts
+- [x] `docs/06-recette.md` : pour chaque test → date, préconditions, requête, attendu, résultat réel, statut, capture, explication des écarts
 - [ ] Reviewer les PR d'Alpha
 
 ---
@@ -127,25 +127,25 @@ Chacun prépare aussi **2 slides** sur sa partie et la présente à la soutenanc
 ### Alpha — Architecte cloud / infra (~25 h)
 
 **Code — conteneurisation (J1–J2, tout le monde en a besoin, ~6 h)**
-- [ ] `compose.yaml` : services `db` (postgres:16, volume nommé, `init.sql` monté dans `/docker-entrypoint-initdb.d`, **port non exposé**), `api` (port 5000), `ui` (port 8501)
-- [ ] `healthcheck` sur `db` + `depends_on: condition: service_healthy`
-- [ ] `api/Dockerfile`, `ui/Dockerfile`
-- [ ] `.env.example` (POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB, DATABASE_URL, API_URL) — jamais le vrai `.env` dans Git
-- [ ] Section « Démarrage » du README (commandes `docker compose ...`)
-- [ ] Vérifier et documenter T09 : `docker compose down` puis `up` → données conservées
+- [x] `compose.yaml` : services `db` (postgres:16, volume nommé, `init.sql` monté dans `/docker-entrypoint-initdb.d`, **port non exposé**), `api` (port 5000), `ui` (port 8501)
+- [x] `healthcheck` sur `db` + `depends_on: condition: service_healthy`
+- [x] `api/Dockerfile`, `ui/Dockerfile`
+- [x] `.env.example` (POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB, DATABASE_URL, API_URL) — jamais le vrai `.env` dans Git
+- [x] Section « Démarrage » du README (commandes `docker compose ...`)
+- [x] Vérifier et documenter T09 : `docker compose down` puis `up` → données conservées
 
 **Doc — L3 architecture cible (J2–J3, ~7 h)**
-- [ ] `docs/03-architecture-cible.md` : schéma TO-BE (portail → API Gateway → CRM / Réservations / ERP → bus d'événements → MDM / BI) adapté et justifié
-- [ ] Tableau comparatif centralisé / distribué / cloud / hybride appliqué à GreenMove
-- [ ] ADR-02 `docs/adr/002-hebergement-hybride.md` (ou cloud, selon votre choix)
+- [x] `docs/03-architecture-cible.md` : schéma TO-BE (portail → API Gateway → CRM / Réservations / ERP → bus d'événements → MDM / BI) adapté et justifié
+- [x] Tableau comparatif centralisé / distribué / cloud / hybride appliqué à GreenMove
+- [x] ADR-02 `docs/adr/002-hebergement-hybride.md` (ou cloud, selon votre choix)
 
 **Doc — L7 cloud, sécurité, migration (J4–J5, ~12 h)**
-- [ ] `docs/07-cloud.md` : architecture Azure théorique (Container Apps, PostgreSQL Flexible Server, Key Vault, Monitor, sauvegardes) + schéma
-- [ ] Tableau local / cloud / hybride (investissement, évolutivité, maintenance, complexité)
-- [ ] Sécurité : TLS, authentification, RBAC / droits minimaux, réseau privé pour SQL, secrets dans Key Vault, alertes
-- [ ] RPO 24 h / RTO 4 h justifiés (présentés comme objectifs, pas comme garanties)
-- [ ] Trajectoire (audit → MDM → intégration → conteneurisation → cloud), pilote dans une agence, plan de retour arrière
-- [ ] Tableau des risques (perte de données, interruption, doublons, fuite, surcoûts) → mesure → validation
+- [x] `docs/07-cloud.md` : architecture Azure théorique (Container Apps, PostgreSQL Flexible Server, Key Vault, Monitor, sauvegardes) + schéma
+- [x] Tableau local / cloud / hybride (investissement, évolutivité, maintenance, complexité)
+- [x] Sécurité : TLS, authentification, RBAC / droits minimaux, réseau privé pour SQL, secrets dans Key Vault, alertes
+- [x] RPO 24 h / RTO 4 h justifiés (présentés comme objectifs, pas comme garanties)
+- [x] Trajectoire (audit → MDM → intégration → conteneurisation → cloud), pilote dans une agence, plan de retour arrière
+- [x] Tableau des risques (perte de données, interruption, doublons, fuite, surcoûts) → mesure → validation
 - [ ] Reviewer les PR de Lorenzo
 
 ---
@@ -184,7 +184,7 @@ Reviews (chacun relit le travail dont il dépend) :
 
 ## 6. Définition de « fini »
 
-- [ ] `docker compose up --build -d` démarre les 3 services sans erreur
-- [ ] Dans Streamlit : choisir un client, voir les véhicules dispo, réserver, annuler
-- [ ] T01 → T10 passent, avec preuves dans `docs/06-recette.md`
+- [x] `docker compose up --build -d` démarre les 3 services sans erreur
+- [x] Dans Streamlit : choisir un client, voir les véhicules dispo, réserver, annuler
+- [x] T01 → T10 passent, avec preuves dans `docs/06-recette.md`
 - [ ] Dossier PDF + slides prêts, chacun sait présenter sa partie
