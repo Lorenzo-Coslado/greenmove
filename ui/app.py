@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
@@ -12,8 +14,10 @@ from api_client import ApiError, make_client
 
 st.set_page_config(page_title="GreenMove 360", page_icon="🚲", layout="wide")
 
-TYPE_LABELS = {"voiture": "🚗 Voiture", "velo": "🚲 Vélo", "trottinette": "🛴 Trottinette"}
-STATUT_RESA = {"active": "✅ Active", "annulee": "❌ Annulée"}
+st.html(Path(__file__).with_name("style.css"))
+
+TYPE_LABELS = {"voiture": "Voiture", "velo": "Vélo", "trottinette": "Trottinette"}
+STATUT_RESA = {"active": "Active", "annulee": "Annulée"}
 
 
 def api():
@@ -49,7 +53,7 @@ def vehicule_label(v: dict) -> str:
 # --- Barre latérale : client ----------------------------------------------
 
 def sidebar() -> dict | None:
-    st.sidebar.title("GreenMove 360")
+    st.sidebar.html('<div class="gm-brand"><span class="gm-mark" aria-hidden="true"></span>GreenMove 360</div>')
     st.sidebar.caption(f"Mode : **{api().mode}**")
 
     try:
@@ -58,7 +62,6 @@ def sidebar() -> dict | None:
         st.sidebar.error(f"Impossible de charger les clients ({err.status}) : {err.message}")
         return None
 
-    st.sidebar.subheader("Client")
     if not clients:
         st.sidebar.info("Aucun client. Créez-en un ci-dessous.")
         selected = None
@@ -71,7 +74,7 @@ def sidebar() -> dict | None:
         )
         st.session_state.client_id = selected["id"]
 
-    with st.sidebar.expander("➕ Nouveau client"):
+    with st.sidebar.expander("Nouveau client"):
         with st.form("nouveau_client", clear_on_submit=True):
             prenom = st.text_input("Prénom")
             nom = st.text_input("Nom")
@@ -92,13 +95,12 @@ def sidebar() -> dict | None:
 # --- Onglet réservation ---------------------------------------------------
 
 def onglet_reserver(client: dict) -> None:
-    st.subheader("Véhicules disponibles")
-    st.caption("La date de fin est exclusive : du 10 au 12 = nuits du 10 et du 11, véhicule libre le 12.")
+    st.subheader("Période de location")
 
     c1, c2 = st.columns(2)
     demain = date.today() + timedelta(days=1)
     debut = c1.date_input("Début", value=demain, format="YYYY-MM-DD")
-    fin = c2.date_input("Fin (exclusive)", value=demain + timedelta(days=2), format="YYYY-MM-DD")
+    fin = c2.date_input("Retour (jour exclu)", value=demain + timedelta(days=2), format="YYYY-MM-DD")
 
     try:
         dispo = api().vehicules_disponibles(debut, fin)
@@ -119,6 +121,7 @@ def onglet_reserver(client: dict) -> None:
             f"Total {nb_jours} j (€)": float(v["tarif"]) * nb_jours,
         } for v in dispo]
     )
+    st.subheader("Véhicules disponibles")
     st.dataframe(table, hide_index=True, width="stretch")
 
     with st.form("reserver"):
@@ -175,13 +178,13 @@ def onglet_reservations(client: dict) -> None:
 # --- Page -----------------------------------------------------------------
 
 client = sidebar()
-st.title("Réservation de véhicules")
+st.html('<header class="gm-hero"><h1>Réservation de<br>véhicules</h1><span class="gm-field" aria-hidden="true"></span></header>')
 show_flash()
 
 if client is None:
     st.info("Sélectionnez ou créez un client dans la barre latérale.")
 else:
-    tab_reserver, tab_resas = st.tabs(["🔎 Réserver", "📋 Mes réservations"])
+    tab_reserver, tab_resas = st.tabs(["Réserver", "Mes réservations"])
     with tab_reserver:
         onglet_reserver(client)
     with tab_resas:
